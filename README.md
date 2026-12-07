@@ -171,3 +171,7 @@ cyber-xiaowan/
 - **小红书**：[小晚不在](https://www.xiaohongshu.com/user/profile/59a22b27f89a927cb4bc36b0) — 创意视觉、AIGC 短片与工作流分享
 - **抖音**：[小晚不在](https://www.douyin.com/user/MS4wLjABAAAA44FKfo_D-3PryZ1TaCSY7jVCAOfQ7O2BRBV6ScU3U5Tp2mApC-OLxiCJozrI3GR5) — 短视频切片与 AI 实操
 - **微信公众号 / 视频号**：搜索「小晚不在」— 深度长文沉淀
+
+## 开源协议
+
+本项目采用 [GNU Affero General Public License v3.0 (AGPL-3.0)](./LICENSE) 开源协议。欢迎学习、复用与二次开发；若基于本项目修改并对外分发或提供网络服务，请按 AGPL-3.0 协议要求同样以兼容方式开源。

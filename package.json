@@ -2,12 +2,13 @@
   "name": "cyber-xiaowan",
   "version": "3.0.0",
   "description": "一个有温度、有证据边界的结构化思考操作系统。",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "bin": {
     "cyber-xiaowan": "bin/install.js"
   },
   "files": [
+    "LICENSE",
     "bin",
     "START.md",
     "SKILL.md",
