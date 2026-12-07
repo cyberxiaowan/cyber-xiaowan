@@ -44,13 +44,15 @@ async function postState(stateName) {
   try {
     const info = JSON.parse(await readFile(runtimeFile(), 'utf8'));
     if (!info.port) return;
-    await fetch(`http://127.0.0.1:${info.port}/api/state`, {
+    const response = await fetch(`http://127.0.0.1:${info.port}/api/state`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ state: stateName }),
       signal: AbortSignal.timeout(1500),
     });
-    lastState = stateName;
+    if (response.ok) {
+      lastState = stateName;
+    }
   } catch {
     // 桌宠未运行：保持等待
   }
