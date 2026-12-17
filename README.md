@@ -164,8 +164,14 @@ cyber-xiaowan/
 
 需要参考小晚的公开观点时，可按需使用宿主提供的搜索或浏览器能力查找原文并附出处。使用环境可能需要登录 X；不保证覆盖所有历史内容，不自带同步服务，不读取微信聊天。
 
+## 小晚的其他开源 Skill
+
+- **[human-digest](https://github.com/cyberxiaowan/human-digest)**（MIT 开源）— 把又长又散的播客、深度访谈、多人 Space 和干货群聊，洗成清晰有逻辑、人味更重的阅读笔记与实用素材（支持一行安装，也带网页端免安装直用版）。
+- **[xiaowan-wechat-layout-skill](https://github.com/cyberxiaowan/xiaowan-wechat-layout-skill)** — 我写公众号长文一直在用的移动端排版与发布工作流 Skill。
+
 ## 找到作者
 
+- **个人官网**：[xiaowanbuzai.com](https://xiaowanbuzai.com/lab) — 作品集、开源实验室与课程
 - **X（Twitter）**：[@bbkirstry](https://x.com/bbkirstry) — AI 思考、商业观察与日常更新
 - **B 站**：[小晚不在](https://space.bilibili.com/23243547) — AI 实操教程、方法论代码动画与 AIGC 作品集
 - **小红书**：[小晚不在](https://www.xiaohongshu.com/user/profile/59a22b27f89a927cb4bc36b0) — 创意视觉、AIGC 短片与工作流分享
