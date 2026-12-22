@@ -115,7 +115,7 @@ if (port) {
   }
 } else {
   const { start } = await import('./server.mjs');
-  const { url } = await start({ port: options.port || 0 });
+  const { url, close: stopServer } = await start({ port: options.port || 0 });
   console.log(`小晚桌宠已上线：${url}`);
   console.log('触发状态示例：node pet/cli.mjs clap');
   if (options.state) {
@@ -128,7 +128,12 @@ if (port) {
   const close = () => {
     if (closing) return;
     closing = true;
-    process.exit(0);
+    Promise.race([
+      stopServer(),
+      new Promise((resolve) => setTimeout(resolve, 1500)),
+    ]).finally(() => {
+      process.exit(0);
+    });
   };
   process.on('SIGINT', close);
   process.on('SIGTERM', close);

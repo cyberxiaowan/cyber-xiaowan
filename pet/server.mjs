@@ -59,12 +59,19 @@ function sendJson(res, code, payload) {
   res.end(body);
 }
 
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
 async function readBody(req, limit = 8 * 1024) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > limit) throw new Error('payload too large');
+    if (size > limit) throw new HttpError(413, 'payload too large');
     chunks.push(chunk);
   }
   return Buffer.concat(chunks).toString('utf8');
@@ -120,7 +127,16 @@ const server = createServer(async (req, res) => {
       if (!hasTrustedOrigin(req)) {
         return sendJson(res, 403, { error: 'forbidden origin' });
       }
-      const body = JSON.parse((await readBody(req)) || '{}');
+      const raw = await readBody(req);
+      let body;
+      try {
+        body = raw ? JSON.parse(raw) : {};
+      } catch {
+        return sendJson(res, 400, { error: 'invalid json' });
+      }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return sendJson(res, 400, { error: 'invalid json body' });
+      }
       const ok = setState(body.state, body.note);
       if (!ok) {
         return sendJson(res, 400, { error: 'unknown state', states: stateNames });
@@ -141,41 +157,74 @@ const server = createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && url.pathname.startsWith('/assets/')) {
-      const relative = path.normalize(decodeURIComponent(url.pathname.slice('/assets/'.length)));
-      if (relative.startsWith('..') || path.isAbsolute(relative)) {
+      let decoded;
+      try {
+        decoded = decodeURIComponent(url.pathname.slice('/assets/'.length));
+      } catch {
+        return sendJson(res, 400, { error: 'invalid asset path' });
+      }
+      const relative = path.normalize(decoded);
+      if (!relative || relative === '.' || relative.startsWith('..') || path.isAbsolute(relative)) {
         return sendJson(res, 403, { error: 'forbidden' });
       }
-      const absolute = path.join(assetsDir, relative);
-      if (!absolute.startsWith(assetsDir)) return sendJson(res, 403, { error: 'forbidden' });
+      const absolute = path.resolve(assetsDir, relative);
+      const relFromAssets = path.relative(assetsDir, absolute);
+      if (!relFromAssets || relFromAssets.startsWith('..') || path.isAbsolute(relFromAssets)) {
+        return sendJson(res, 403, { error: 'forbidden' });
+      }
       return serveFile(res, absolute);
     }
 
     sendJson(res, 404, { error: 'not found' });
   } catch (error) {
+    if (error instanceof HttpError) {
+      return sendJson(res, error.status, { error: error.message });
+    }
     sendJson(res, 500, { error: String((error && error.message) || error) });
   }
 });
 
+async function clearRuntimeFile() {
+  try {
+    const text = await readFile(runtimeFile, 'utf8');
+    const info = JSON.parse(text);
+    if (info.pid === process.pid) {
+      await writeFile(runtimeFile, '');
+    }
+  } catch {
+    // 忽略清理失败
+  }
+}
+
 export async function start({ port = 0 } = {}) {
   await mkdir(runtimeDir, { recursive: true });
-  await new Promise((resolve) => {
-    server.listen(port, '127.0.0.1', resolve);
+  await new Promise((resolve, reject) => {
+    const onError = (error) => reject(error);
+    server.once('error', onError);
+    server.listen(port, '127.0.0.1', () => {
+      server.off('error', onError);
+      resolve();
+    });
   });
   const address = server.address();
   const actualPort = typeof address === 'object' ? address.port : port;
   await writeFile(runtimeFile, `${JSON.stringify({ port: actualPort, pid: process.pid, startedAt: new Date().toISOString() })}\n`);
 
-  server.on('close', () => {
-    readFile(runtimeFile, 'utf8')
-      .then((text) => {
-        const info = JSON.parse(text);
-        if (info.pid === process.pid) {
-          return writeFile(runtimeFile, '');
-        }
-        return undefined;
-      })
-      .catch(() => {});
-  });
+  const close = async () => {
+    for (const [res] of sseClients) {
+      try {
+        res.end();
+      } catch {
+        // 忽略已断开连接
+      }
+    }
+    sseClients.clear();
+    await new Promise((resolve) => {
+      if (!server.listening) return resolve();
+      server.close(() => resolve());
+    });
+    await clearRuntimeFile();
+  };
 
-  return { port: actualPort, url: `http://127.0.0.1:${actualPort}/` };
+  return { port: actualPort, url: `http://127.0.0.1:${actualPort}/`, close };
 }
