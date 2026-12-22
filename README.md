@@ -5,6 +5,9 @@
 > 负责过品牌和潮玩 IP 营销增长操盘，现在主要研究个人 IP、AI 增长，以及怎么玩 Personal Agent、各种写作工作流和创意。
 
 [![GitHub](https://img.shields.io/badge/GitHub-cyberxiaowan%2Fcyber--xiaowan-181717?logo=github)](https://github.com/cyberxiaowan/cyber-xiaowan)
+[![个人主页](https://img.shields.io/badge/个人主页-xiaowanbuzai.com-E06D44)](https://xiaowanbuzai.com/?utm_source=github&utm_medium=readme&utm_campaign=cyber-xiaowan)
+[![Wan Studio](https://img.shields.io/badge/Wan%20Studio-课程与咨询-0A0B0D)](https://xiaowanbuzai.com/studio?utm_source=github&utm_medium=readme&utm_campaign=cyber-xiaowan)
+[![群友星图](https://img.shields.io/badge/群友星图-Friends-2563EB)](https://xiaowanbuzai.com/friends?utm_source=github&utm_medium=readme&utm_campaign=cyber-xiaowan)
 
 平时很多人来找我聊这些东西，既然现在有 AI，我就把自己的思考方式、逻辑和架构沉淀出来，做成大家都能直接用的东西了。
 
